@@ -81,6 +81,67 @@ TELEGRAM_BOT_TOKEN=<bot token>
 The file must stay mode `0600` and owned by root. systemd reads it before
 dropping privileges, so the service user never needs access to it.
 
+### Editing the file without an editor
+
+On a minimal VPS there may be no editor installed, or you may be pushing the
+values from a script. The following commands do the job:
+
+Write the whole file at once. The quoted `<<'EOF'` disables expansion, so `$`
+and backticks in the values stay literal:
+
+```bash
+sudo tee /etc/events-telegram-worker/env >/dev/null <<'EOF'
+EVENTS_SITE_URL=https://events.retroscene.org
+TELEGRAM_WORKER_SECRET=0123abcd0123abcd0123abcd0123abcd
+TELEGRAM_BOT_TOKEN=123456789:AAE-example-token
+EOF
+sudo chmod 0600 /etc/events-telegram-worker/env
+sudo chown root:root /etc/events-telegram-worker/env
+```
+
+`tee` truncates the existing file, so the optional tuning lines from
+`deploy/env.example` are gone after this; add them back into the same block if
+you need them. The `chmod`/`chown` lines are a safety net in case the file did
+not exist yet (`tee` would then create it with the shell umask).
+
+Change a single value without touching the rest. `#` is the delimiter, so `/`
+in a URL or token needs no escaping:
+
+```bash
+sudo sed -i 's#^TELEGRAM_BOT_TOKEN=.*#TELEGRAM_BOT_TOKEN=123456789:AAE-example-token#' \
+  /etc/events-telegram-worker/env
+```
+
+If the value itself contains `#`, `&` or a backslash, escape it (`\#`, `\&`,
+`\\`) or pick another delimiter, for example `s|^KEY=.*|KEY=value|`; when that
+gets unwieldy, use the heredoc above instead.
+
+Enable an optional setting that is commented out in the template:
+
+```bash
+sudo sed -i 's/^# TELEGRAM_LOG_FILE=/TELEGRAM_LOG_FILE=/' \
+  /etc/events-telegram-worker/env
+```
+
+Check that the required variables are filled in without printing the secrets to
+the terminal:
+
+```bash
+sudo awk -F= '/^(EVENTS_SITE_URL|TELEGRAM_WORKER_SECRET|TELEGRAM_BOT_TOKEN)=/ {
+  print $1 (($2 == "" || $2 ~ /replace-with/) ? ": not set" : ": ok") }' \
+  /etc/events-telegram-worker/env
+sudo stat -c '%a %U:%G' /etc/events-telegram-worker/env
+```
+
+The last command must print `600 root:root`.
+
+Keep the values in a form all three readers accept — the systemd
+`EnvironmentFile=`, the worker's own `-env-file` parser and the
+`sh`-based checks in step 5. Plain `KEY=value` lines are safest; if a value
+contains spaces or `$`, wrap it in single quotes (`KEY='a value with $'`). Do
+not use `export`: systemd does not accept it. On an already running service,
+apply the change with `sudo systemctl restart events-telegram-worker`.
+
 ## 4. Install and start the unit
 
 ```bash
