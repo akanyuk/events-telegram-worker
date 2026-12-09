@@ -1,3 +1,6 @@
-/telegram-worker
+.idea
+.vscode
+
 *.test
 /events-telegram-worker
+/telegram-worker
