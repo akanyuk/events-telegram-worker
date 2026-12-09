@@ -4,7 +4,7 @@ The worker is a single static Go binary with no runtime dependencies. It needs
 outbound HTTPS to the events site and to `https://api.telegram.org`, and nothing
 inbound.
 
-Tested on Debian 12 (bookworm) and Debian 13 (trixie), amd64. For arm64 replace
+Written for Debian 12 (bookworm) and Debian 13 (trixie), amd64. For arm64 replace
 `amd64` with `arm64` in the commands below.
 
 ## Before you start
@@ -97,7 +97,7 @@ journalctl -u events-telegram-worker -n 50 --no-pager
 ```
 
 Expected start line: `starting worker_id=... site=... interval=5s batch=10
-mode=loop`. The service restarts automatically after a crash or reboot.
+mode=loop`. The service restarts automatically after a crash and starts on boot (`enable`).
 
 Send one test message directly to Telegram (stop the service first so two
 processes do not pull the queue at once):
