@@ -1,0 +1,32 @@
+[Unit]
+Description=Telegram outbox worker for events.retroscene.org
+Documentation=https://github.com/akanyuk/events-telegram-worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=events-worker
+Group=events-worker
+EnvironmentFile=/etc/events-telegram-worker/env
+ExecStart=/usr/local/bin/events-telegram-worker -verbose
+Restart=always
+RestartSec=5s
+
+# The log directory exists when TELEGRAM_LOG_FILE points into it.
+LogsDirectory=events-telegram-worker
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

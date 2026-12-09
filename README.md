@@ -8,6 +8,11 @@ polls that endpoint over HTTPS, sends the posts to the Telegram Bot API and acks
 result. It lives on a host that can reach Telegram; the bot token never leaves that
 host.
 
+## Installation
+
+For a Debian server see [INSTALL.md](INSTALL.md); the systemd unit and the
+environment file template live in [`deploy/`](deploy).
+
 ## Requirements
 
 - Go 1.22
